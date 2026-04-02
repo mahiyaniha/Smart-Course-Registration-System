@@ -1,24 +1,81 @@
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "react-router-dom";
+
+import Navbar from "./components/Navbar";
+
+// Pages
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+
+import DashboardLayout from "./pages/DashboardLayout";
+import AdvisorDashboard from "./pages/AdvisorDashboard";
+
+function ProtectedRoute({ children, allowedRole }) {
+  const role = localStorage.getItem("role");
+
+  if (!role) {
+    return <Navigate to="/login" />;
+  }
+
+  if (allowedRole && role !== allowedRole) {
+    return <Navigate to="/" />;
+  }
+
+  return children;
+}
+
+function AppContent() {
+  const location = useLocation();
+
+  // Hide navbar on auth pages only
+  const hideNavbar =
+    location.pathname === "/" ||
+    location.pathname === "/login" ||
+    location.pathname === "/register";
+
+  return (
+    <>
+      {!hideNavbar && <Navbar />}
+
+      <Routes>
+
+        {/* ================= HOME ================= */}
+        <Route path="/" element={<Home />} />
+
+        {/* ================= AUTH ================= */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        {/* ================= STUDENT DASHBOARD ================= */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ================= ADVISOR DASHBOARD ================= */}
+        <Route
+          path="/advisor"
+          element={
+            <ProtectedRoute allowedRole="advisor">
+              <AdvisorDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+      </Routes>
+    </>
+  );
+}
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <AppContent />
+    </Router>
   );
 }
 

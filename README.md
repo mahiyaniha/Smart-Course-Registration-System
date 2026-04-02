@@ -1,13 +1,12 @@
-# Course Registration System Reverted
+Smart Course Registration System
 
-All edits to make dashboard appear first have been undone as per feedback.
+Frontend:
+-React.js
+-CSS
 
-To run:
-```bash
-npm start
-```
+Backend:
+-Spring Boot
+-Rest API
 
-Original structure restored:
-- All sections rendered in order
-- Navbar smooth scrolling via anchor links
-- No auto-scroll modifications
+Database:
+-MySQL
